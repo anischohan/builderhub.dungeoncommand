@@ -1,0 +1,30 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: #0a0a12;
+  color: #e8e2d4;
+  overflow: hidden;
+}
+
+h1,
+h2,
+.wordmark,
+.title {
+  font-family: 'Cinzel', serif;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}

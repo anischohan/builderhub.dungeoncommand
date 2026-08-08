@@ -1,0 +1,381 @@
+/* ---------- Stage & scenes ---------- */
+
+.stage {
+  position: relative;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Two stacked full-viewport layers; scene changes toggle .visible so the
+   backgrounds crossfade. Image layered over a per-scene gradient fallback;
+   if the .jpg is missing the gradient shows through. */
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.scene-layer.visible {
+  opacity: 1;
+}
+
+.scene-village {
+  background-image: url('/scenes/village.jpg'),
+    linear-gradient(160deg, #4a3418 0%, #7a5122 45%, #2c1d0d 100%);
+}
+.scene-dungeon_entrance {
+  background-image: url('/scenes/dungeon_entrance.jpg'),
+    linear-gradient(160deg, #2c3a4d 0%, #45586e 45%, #16202c 100%);
+}
+.scene-dungeon {
+  background-image: url('/scenes/dungeon.jpg'),
+    linear-gradient(160deg, #060a14 0%, #101a2e 50%, #03050a 100%);
+}
+.scene-combat {
+  background-image: url('/scenes/combat.jpg'),
+    linear-gradient(160deg, #2c0808 0%, #4d1010 45%, #180404 100%);
+}
+.scene-victory {
+  background-image: url('/scenes/victory.jpg'),
+    linear-gradient(160deg, #3d2c08 0%, #6e5312 45%, #241a04 100%);
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(ellipse at center, transparent 35%, rgba(0, 0, 0, 0.75) 100%);
+  pointer-events: none;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.75rem;
+  z-index: 5;
+}
+
+.wordmark {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #d8c68f;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mode-toggle {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(216, 198, 143, 0.35);
+  color: #d8c68f;
+}
+
+.mode-toggle:hover {
+  background: rgba(40, 32, 52, 0.85);
+}
+
+.status-pill {
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #9a94a8;
+  min-width: 8.5rem;
+  text-align: center;
+}
+.status-connecting {
+  color: #e0c36a;
+  border-color: rgba(224, 195, 106, 0.4);
+}
+.status-listening {
+  color: #7fd68a;
+  border-color: rgba(127, 214, 138, 0.4);
+}
+.status-speaking {
+  color: #8ab4e8;
+  border-color: rgba(138, 180, 232, 0.4);
+}
+
+/* ---------- Party panel ---------- */
+
+.party-panel {
+  position: absolute;
+  left: 1.75rem;
+  top: 6rem;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  z-index: 5;
+}
+
+.party-heading {
+  font-size: 0.95rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #d8c68f;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.party-card {
+  background: rgba(10, 8, 16, 0.72);
+  border: 1px solid rgba(216, 198, 143, 0.25);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  backdrop-filter: blur(4px);
+}
+
+.player-card {
+  border-color: rgba(216, 198, 143, 0.6);
+}
+
+.party-name {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.party-class {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #9a94a8;
+}
+
+.hp-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.hp-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b03030, #d8734a);
+  transition: width 0.5s ease;
+}
+
+/* ---------- Combat panel ---------- */
+
+.combat-panel {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 6, 6, 0.78);
+  border: 1px solid rgba(216, 90, 74, 0.45);
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  z-index: 5;
+  backdrop-filter: blur(4px);
+}
+
+.goblins {
+  display: flex;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  align-items: center;
+}
+
+.goblin {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+}
+
+.goblins-clear {
+  font-size: 0.9rem;
+  color: #9a94a8;
+}
+
+/* ---------- Bottom stack ---------- */
+
+.bottom-stack {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  z-index: 5;
+}
+
+.option-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.9rem;
+  max-width: 70vw;
+}
+
+.chip {
+  font-size: 1.4rem;
+  font-weight: 600;
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+  background: rgba(10, 8, 16, 0.78);
+  border: 1px solid rgba(216, 198, 143, 0.5);
+  color: #e8dfc4;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.mic-orb-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mic-orb {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: radial-gradient(circle at 35% 30%, #3a3450, #17131f 70%);
+  border: 2px solid rgba(216, 198, 143, 0.35);
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+  transition: box-shadow 0.3s ease, opacity 0.3s ease, filter 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+
+/* Bright + pulsing while the mic is open. */
+.mic-orb.open {
+  animation: pulse 1.8s ease-in-out infinite;
+  border-color: rgba(127, 214, 138, 0.7);
+}
+
+/* Dim while muted. */
+.mic-orb.muted {
+  opacity: 0.55;
+  filter: grayscale(0.6);
+}
+
+/* Steady glow while the agent speaks. */
+.mic-orb.speaking {
+  box-shadow: 0 0 36px rgba(138, 180, 232, 0.7);
+  border-color: rgba(138, 180, 232, 0.8);
+}
+
+.orb-hint {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #9a94a8;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(127, 214, 138, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(127, 214, 138, 0.75);
+  }
+}
+
+.session-btn {
+  padding: 0.55rem 2.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(216, 198, 143, 0.5);
+  background: rgba(10, 8, 16, 0.75);
+  color: #e8dfc4;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.session-btn:hover {
+  background: rgba(40, 32, 52, 0.85);
+}
+
+/* ---------- Landing overlay ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: rgba(4, 3, 8, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d8c68f;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+  text-align: center;
+}
+
+.tagline {
+  font-size: 1.15rem;
+  color: #9a94a8;
+}
+
+.begin-btn {
+  margin-top: 0.5rem;
+  padding: 0.9rem 3.5rem;
+  font-family: 'Cinzel', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #12100a;
+  background: linear-gradient(160deg, #e0c778, #b39344);
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 0 30px rgba(224, 199, 120, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.begin-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 44px rgba(224, 199, 120, 0.55);
+}

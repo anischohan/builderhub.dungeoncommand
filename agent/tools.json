@@ -1,0 +1,87 @@
+{
+  "$comment": "Client tool definitions for the Dungeon Command ElevenLabs agent. Recreate each of these in the dashboard: Agent > Tools > Add tool > Client. Names and parameter names must match exactly — the handlers live in src/App.tsx. All tools are fire-and-forget: leave 'Wait for response' disabled so narration stays snappy.",
+  "tools": [
+    {
+      "type": "client",
+      "name": "set_scene",
+      "description": "Change the visible scene and its ambient audio. Call this the moment the story moves to a new location, before narrating it.",
+      "expects_response": false,
+      "parameters": [
+        {
+          "name": "scene",
+          "type": "string",
+          "required": true,
+          "description": "The scene to show. Must be exactly one of: village, dungeon_entrance, dungeon, combat, victory."
+        }
+      ]
+    },
+    {
+      "type": "client",
+      "name": "set_player",
+      "description": "Register the player's character once they have given their name and chosen a class. Call this exactly once, as soon as both are known.",
+      "expects_response": false,
+      "parameters": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "description": "The player's chosen character name."
+        },
+        {
+          "name": "player_class",
+          "type": "string",
+          "required": true,
+          "description": "The player's class. Must be exactly one of: warrior, mage, hunter."
+        }
+      ]
+    },
+    {
+      "type": "client",
+      "name": "play_sfx",
+      "description": "Play a one-shot sound effect to punctuate the action. Call it while narrating the action it matches.",
+      "expects_response": false,
+      "parameters": [
+        {
+          "name": "effect",
+          "type": "string",
+          "required": true,
+          "description": "The effect to play. Must be exactly one of: footsteps, goblins, sword, magic, bow, victory, transition."
+        }
+      ]
+    },
+    {
+      "type": "client",
+      "name": "show_options",
+      "description": "Show the player 2-3 suggested next actions as on-screen chips. Call after most narration beats. Options are cleared automatically on scene changes.",
+      "expects_response": false,
+      "parameters": [
+        {
+          "name": "options",
+          "type": "string",
+          "required": true,
+          "description": "Comma-separated list of short options, e.g. 'Enter the cave, Ask around the village'."
+        }
+      ]
+    },
+    {
+      "type": "client",
+      "name": "set_combat_status",
+      "description": "Update the combat HUD. Call whenever the number of goblins or the player's HP changes during combat, and once with goblins=0 when combat ends.",
+      "expects_response": false,
+      "parameters": [
+        {
+          "name": "goblins",
+          "type": "number",
+          "required": true,
+          "description": "How many goblins remain, 0 to 5."
+        },
+        {
+          "name": "player_hp",
+          "type": "number",
+          "required": true,
+          "description": "The player's remaining hit points, 0 to 100."
+        }
+      ]
+    }
+  ]
+}
