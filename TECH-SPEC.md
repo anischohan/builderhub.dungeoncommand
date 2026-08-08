@@ -6,7 +6,7 @@ Voice agents are usually demoed as disembodied chat: you talk, they talk back. W
 
 ## Architecture
 
-**The agent is the backend.** There is no application server. Game rules, story arc, and vocabularies live in the ElevenLabs agent's system prompt (`agent/prompt.md`); the agent's conversation context is the single source of truth for game state. The browser is a dumb terminal with good speakers.
+**The agent is the backend.** There is no application server. Game rules, story arc, and vocabularies live in the ElevenLabs agent's system prompt (see `agent/elevenlabs-build.md` for the full build log); the agent's conversation context is the single source of truth for game state. One agent plays every character via ElevenLabs multi-voice support — Narrator, elder, and both companions switch with in-reply voice tags, avoiding multi-agent transfer latency. The browser is a dumb terminal with good speakers.
 
 ```
 Player voice ⇄ (WebRTC) ⇄ ElevenLabs Agent [STT → LLM + system prompt → TTS]
