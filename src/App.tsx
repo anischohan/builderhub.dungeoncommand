@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ConversationProvider, useConversation, useConversationClientTool } from '@elevenlabs/react';
 import { audio, SCENES, SFX, type Scene, type Sfx } from './audio';
+import { parseSegments, CPS_DEFAULT, CPS_EILEEN, VOICE_SWITCH_S, type Segment, type Speaker } from './speakers';
 import { PartyPanel, type Player } from './components/PartyPanel';
 import { CombatPanel, type CombatStatus } from './components/CombatPanel';
 import { OptionChips } from './components/OptionChips';
@@ -49,26 +50,83 @@ function Game() {
   const [player, setPlayer] = useState<Player | null>(null);
   const [options, setOptions] = useState<string[]>([]);
   const [combat, setCombat] = useState<CombatStatus>({ goblins: 0, playerHp: 100 });
+  // Speaker highlight: who is talking right now (null = nobody).
+  const [activeSpeaker, setActiveSpeaker] = useState<Speaker | null>(null);
+  const highlightTimers = useRef<number[]>([]);
   // Session / mic state.
   const [started, setStarted] = useState(false);
   const [everStarted, setEverStarted] = useState(false);
   const [ptt, setPtt] = useState(true);
   const [held, setHeld] = useState(false);
 
+  const clearHighlightTimers = useCallback(() => {
+    highlightTimers.current.forEach(clearTimeout);
+    highlightTimers.current = [];
+  }, []);
+
+  // Multi-speaker replies: sequence highlights on a timeline scaled to
+  // segment length. Order is exact; timing is an estimate (drift is fine).
+  const scheduleHighlights = useCallback(
+    (segments: Segment[]) => {
+      let t = 0;
+      for (const seg of segments) {
+        highlightTimers.current.push(window.setTimeout(() => setActiveSpeaker(seg.speaker), t * 1000));
+        const cps = seg.speaker === 'Eileen' ? CPS_EILEEN : CPS_DEFAULT;
+        t += Math.max(1, seg.text.length / cps) + VOICE_SWITCH_S;
+      }
+    },
+    []
+  );
+
+  const onAgentReply = useCallback(
+    (reply: string) => {
+      // Step 0 verification: raw reply must contain <Borin>...</Borin> style
+      // markup for highlights to work. Check this log in the console.
+      console.log('agent reply raw:', reply);
+      clearHighlightTimers();
+      const segments = parseSegments(reply);
+      if (segments.length === 0) return;
+      const speakers = new Set(segments.map((s) => s.speaker));
+      if (speakers.size === 1) {
+        setActiveSpeaker(segments[0].speaker); // exact: cleared when isSpeaking flips false
+      } else {
+        scheduleHighlights(segments); // estimated timeline
+      }
+    },
+    [clearHighlightTimers, scheduleHighlights]
+  );
+
   const { status, isSpeaking, isMuted, setMuted, startSession, endSession } = useConversation({
     onDisconnect: () => {
       audio.stopAll();
       setStarted(false);
       setHeld(false);
+      clearHighlightTimers();
+      setActiveSpeaker(null);
     },
     onError: (error) => console.warn('conversation error', error),
     onUnhandledClientToolCall: (call) => console.warn('unhandled client tool call', call),
+    onMessage: ({ message, role }) => {
+      if (role === 'agent') onAgentReply(message);
+    },
+    onInterruption: () => {
+      clearHighlightTimers();
+      setActiveSpeaker(null);
+    },
   });
 
   // Ambience ducking follows the agent's voice.
   useEffect(() => {
     audio.duck(isSpeaking);
   }, [isSpeaking]);
+
+  // Highlight teardown: silence must never leave a stale glow.
+  useEffect(() => {
+    if (!isSpeaking) {
+      clearHighlightTimers();
+      setActiveSpeaker(null);
+    }
+  }, [isSpeaking, clearHighlightTimers]);
 
   // The one place that decides mic state after connect.
   // PTT: open only while held. Open mic: closed while the agent speaks.
@@ -236,7 +294,7 @@ function Game() {
         </div>
       </header>
 
-      {player && <PartyPanel player={player} playerHp={combat.playerHp} />}
+      {player && <PartyPanel player={player} playerHp={combat.playerHp} activeSpeaker={activeSpeaker} />}
       {scene === 'combat' && <CombatPanel combat={combat} />}
 
       <div className="bottom-stack">
